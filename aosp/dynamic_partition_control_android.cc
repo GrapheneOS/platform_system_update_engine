@@ -1524,10 +1524,9 @@ std::optional<base::FilePath> DynamicPartitionControlAndroid::GetSuperDevice() {
 }
 
 bool DynamicPartitionControlAndroid::MapAllPartitions() {
-  // This flag tells us if VAB is enabled. In the case it's not (e.g. for
-  // secondary payloads) we are falling back on A/B and MapAllPartitions should
-  // just be a no-op
-  if (!target_supports_snapshot_) {
+  // Secondary payloads and direct writes in recovery have no snapshots to map.
+  if (!target_supports_snapshot_ ||
+      (IsRecovery() && recovery_fallback_to_direct_update_)) {
     return true;
   }
   return GetSnapshotManager()->MapAllSnapshots(kMapSnapshotTimeout);
