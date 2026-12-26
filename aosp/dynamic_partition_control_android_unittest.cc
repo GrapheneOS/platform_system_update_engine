@@ -1058,6 +1058,10 @@ TEST_P(SnapshotPartitionTestP, RecoveryUseSuperEmpty) {
   uint64_t required_size = 0;
   ASSERT_TRUE(PreparePartitionsForUpdate(&required_size));
   ASSERT_EQ(0u, required_size);
+
+  EXPECT_CALL(*snapshot_, MapAllSnapshots(_)).WillOnce(Return(false));
+  EXPECT_FALSE(
+      dynamicControl().DynamicPartitionControlAndroid::MapAllPartitions());
 }
 
 // Test that in recovery, if CreateUpdateSnapshots throws an error, try
@@ -1094,6 +1098,10 @@ TEST_P(SnapshotPartitionTestP, RecoveryErrorShouldDeleteSource) {
   uint64_t required_size = 0;
   ASSERT_TRUE(PreparePartitionsForUpdate(&required_size));
   ASSERT_EQ(0u, required_size);
+
+  EXPECT_CALL(*snapshot_, MapAllSnapshots(_)).Times(0);
+  EXPECT_TRUE(
+      dynamicControl().DynamicPartitionControlAndroid::MapAllPartitions());
 }
 
 INSTANTIATE_TEST_CASE_P(DynamicPartitionControlAndroidTest,
